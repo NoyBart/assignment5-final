@@ -29,10 +29,18 @@ class AboutWindow(QWidget):
         self.my_Linkedin.setOpenExternalLinks(True)
         self.my_Linkedin.setStyleSheet("font-size: 20px")
 
+        github_url = "https://github.com/NoyBart?tab=repositories"
+        self.my_github = QLabel(self)
+        self.my_github.setGeometry(25,150,350,30)
+        self.my_github.setText(f'<a href={github_url}>My GitHub</a>')
+        self.my_github.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        self.my_github.setOpenExternalLinks(True)
+        self.my_github.setStyleSheet("font-size: 20px")
+
         image = QPixmap('clownme.jpeg').scaled(280,280)
 
         self.my_picture = QLabel(self)
-        self.my_picture.setGeometry(40, 175, 280, 280)
+        self.my_picture.setGeometry(55, 185, 280, 280)
         
         self.my_picture.setPixmap(image)
 
