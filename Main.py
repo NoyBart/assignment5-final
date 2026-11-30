@@ -1,4 +1,12 @@
-from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QDoubleSpinBox,
+    QLabel,
+    QPushButton,
+    QSlider,
+    QWidget,
+)
 from PySide6.QtCore import Qt
 from Body import Body
 from about import AboutWindow
@@ -10,31 +18,116 @@ class HeatTransfer(QWidget):
         self.setWindowTitle("Heat Transfer")        
         self.setMinimumSize(700, 500)
 
-        self.main_layout = QVBoxLayout(self)
+        #סליידר חיצוני שמאלי
+        self.slider_left = QSlider(Qt.Orientation.Vertical, self)
+        self.slider_left.setGeometry(30, 40, 25, 160)
+        self.slider_left.setRange(0, 255)
+        self.slider_left.setValue(200)
 
-        self.boxes_row = QHBoxLayout()
-        self.left_box = self._make_box("rgb(0, 0, 0)")
-        self.right_box = self._make_box("rgb(255, 0, 0)")
-        self.connector = QFrame()
-        self.connector.setFixedSize(80, 16)
-        self.connector.setStyleSheet("background-color: rgb(160, 160, 160);")
+        #קובייה שמאלית (x=80, width=150 -> מסתיימת ב-x=230)
+        self.box_left = QLabel(self)
+        self.box_left.setGeometry(80, 40, 150, 160)
+        self.box_left.setStyleSheet("background-color: rgb(255, 0, 0);")
 
-        self.boxes_row.addWidget(self.left_box)
-        self.boxes_row.addWidget(
-            self.connector, alignment=Qt.AlignmentFlag.AlignVCenter)
-        self.boxes_row.addWidget(self.right_box)
-        self.boxes_row.addStretch(0)
+        #מלבן מחבר אפור צמוד לקוביות (x=230, width=300 -> מסתיים ב-x=530)
+        self.connector = QLabel(self)
+        self.connector.setGeometry(230, 110, 300, 20)
+        self.connector.setStyleSheet("background-color: darkgray;")
 
-        self.main_layout.addLayout(self.boxes_row)
-        self.main_layout.addStretch(1)
+        #קובייה ימנית (x=530, width=150 -> מסתיימת ב-x=680)
+        self.box_right = QLabel(self)
+        self.box_right.setGeometry(530, 40, 150, 160)
+        self.box_right.setStyleSheet("background-color: rgb(0, 0, 0);")
 
-    @staticmethod
-    def _make_box(rgb_color):
-        box = QFrame()
-        box.setFixedSize(140, 200)
-        box.setStyleSheet(f"background-color: {rgb_color}; border-radius: 18px;")
-        return box
+        #סליידר חיצוני ימני
+        self.slider_right = QSlider(Qt.Orientation.Vertical, self)
+        self.slider_right.setGeometry(715, 40, 25, 160)
+        self.slider_right.setRange(0, 255)
+        self.slider_right.setValue(0)
 
+        #פרמטרים שמאליים
+        self.temp_left_lbl = QLabel("Temp.:", self)
+        self.temp_left_lbl.setGeometry(80, 230, 70, 25)
+        self.temp_left = QDoubleSpinBox(self)
+        self.temp_left.setGeometry(150, 230, 110, 25)
+        self.temp_left.setRange(0, 1000)
+        self.temp_left.setValue(200.0)
+        self.temp_left.setSuffix(" °C")
+        self.temp_left.setReadOnly(True)
+        self.temp_left.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.temp_left.setStyleSheet("QDoubleSpinBox { background-color: lightgray; }")
+
+        self.mass_left_lbl = QLabel("Mass:", self)
+        self.mass_left_lbl.setGeometry(80, 265, 70, 25)
+        self.mass_left = QDoubleSpinBox(self)
+        self.mass_left.setGeometry(150, 265, 110, 25)
+        self.mass_left.setRange(0.1, 10000)
+        self.mass_left.setValue(10.0)
+        self.mass_left.setSuffix(" kg")
+        self.mass_left.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+
+        self.hcap_left_lbl = QLabel("H. Cap.:", self)
+        self.hcap_left_lbl.setGeometry(80, 300, 70, 25)
+        self.hcap_left = QDoubleSpinBox(self)
+        self.hcap_left.setGeometry(150, 300, 110, 25)
+        self.hcap_left.setRange(0.01, 100)
+        self.hcap_left.setValue(0.40)
+        self.hcap_left.setSuffix(" J/kg°C")
+        self.hcap_left.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+
+        #אמצע: מוליכות וכפתורים
+        self.cond_lbl = QLabel("Conductivity", self)
+        self.cond_lbl.setGeometry(315, 140, 130, 22)
+        self.cond_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.conductivity = QDoubleSpinBox(self)
+        self.conductivity.setGeometry(315, 165, 130, 28)
+        self.conductivity.setRange(0.0, 100.0)
+        self.conductivity.setValue(1.00)
+        self.conductivity.setSuffix(" J/s°C")
+        self.conductivity.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+
+        self.start_btn = QPushButton("Start", self)
+        self.start_btn.setGeometry(320, 320, 120, 35)
+        self.start_btn.setCheckable(True)
+
+        self.graphs_btn = QPushButton("Graphs", self)
+        self.graphs_btn.setGeometry(320, 360, 120, 35)
+
+        self.about_btn = QPushButton("About", self)
+        self.about_btn.setGeometry(320, 400, 120, 35)
+        self.about_btn.clicked.connect(self.show_about_window)
+
+        #פרמטרים ימניים
+        self.temp_right_lbl = QLabel("Temp.:", self)
+        self.temp_right_lbl.setGeometry(500, 230, 70, 25)
+        self.temp_right = QDoubleSpinBox(self)
+        self.temp_right.setGeometry(570, 230, 110, 25)
+        self.temp_right.setRange(0, 1000)
+        self.temp_right.setValue(0.0)
+        self.temp_right.setSuffix(" °C")
+        self.temp_right.setReadOnly(True)
+        self.temp_right.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.temp_right.setStyleSheet("QDoubleSpinBox { background-color: lightgray; }")
+
+        self.mass_right_lbl = QLabel("Mass:", self)
+        self.mass_right_lbl.setGeometry(500, 265, 70, 25)
+        self.mass_right = QDoubleSpinBox(self)
+        self.mass_right.setGeometry(570, 265, 110, 25)
+        self.mass_right.setRange(0.1, 10000)
+        self.mass_right.setSuffix(" kg")
+        self.mass_right.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        
+
+        self.hcap_right_lbl = QLabel("H. Cap.:", self)
+        self.hcap_right_lbl.setGeometry(500, 300, 70, 25)
+        self.hcap_right = QDoubleSpinBox(self)
+        self.hcap_right.setGeometry(570, 300, 110, 25)
+        self.hcap_right.setRange(0.01, 100)
+        self.hcap_right.setValue(0.40)
+        self.hcap_right.setSuffix(" J/kg°C")
+        self.hcap_right.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        
 
     def show_about_window(self):
         self.about_window = AboutWindow()
