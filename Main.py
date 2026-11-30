@@ -17,31 +17,32 @@ class HeatTransfer(QWidget):
         super().__init__()
         self.setWindowTitle("Heat Transfer")        
         self.setMinimumSize(700, 500)
+        self.setGeometry(100, 100, 760, 500)
 
         #סליידר חיצוני שמאלי
         self.slider_left = QSlider(Qt.Orientation.Vertical, self)
-        self.slider_left.setGeometry(30, 40, 25, 160)
+        self.slider_left.setGeometry(70, 40, 25, 160)
         self.slider_left.setRange(0, 255)
         self.slider_left.setValue(200)
 
-        #קובייה שמאלית (x=80, width=150 -> מסתיימת ב-x=230)
+        #קובייה שמאלית (x=120, width=150 -> מסתיימת ב-x=270)
         self.box_left = QLabel(self)
-        self.box_left.setGeometry(80, 40, 150, 160)
-        self.box_left.setStyleSheet("background-color: rgb(255, 0, 0);")
+        self.box_left.setGeometry(120, 20, 150, 200)
+        self.box_left.setStyleSheet("background-color: rgb(255, 0, 0); border-radius: 18px;")
 
-        #מלבן מחבר אפור צמוד לקוביות (x=230, width=300 -> מסתיים ב-x=530)
+        #מלבן מחבר אפור צמוד לקוביות (x=270, width=220 -> מסתיים ב-x=490)
         self.connector = QLabel(self)
-        self.connector.setGeometry(230, 110, 300, 20)
+        self.connector.setGeometry(270, 110, 220, 20)
         self.connector.setStyleSheet("background-color: darkgray;")
 
-        #קובייה ימנית (x=530, width=150 -> מסתיימת ב-x=680)
+        #קובייה ימנית (x=490, width=150 -> מסתיימת ב-x=640)
         self.box_right = QLabel(self)
-        self.box_right.setGeometry(530, 40, 150, 160)
-        self.box_right.setStyleSheet("background-color: rgb(0, 0, 0);")
+        self.box_right.setGeometry(490, 20, 150, 200)
+        self.box_right.setStyleSheet("background-color: rgb(0, 0, 0); border-radius: 18px;")
 
         #סליידר חיצוני ימני
         self.slider_right = QSlider(Qt.Orientation.Vertical, self)
-        self.slider_right.setGeometry(715, 40, 25, 160)
+        self.slider_right.setGeometry(665, 40, 25, 160)
         self.slider_right.setRange(0, 255)
         self.slider_right.setValue(0)
 
