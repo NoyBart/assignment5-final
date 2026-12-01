@@ -7,11 +7,11 @@ from PySide6.QtWidgets import (
     QSlider,
     QWidget,
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from Body import Body
 from about import AboutWindow
 
-class HeatTransfer(QWidget):
+class HeatTransfer(QWidget,QTimer,Qt):
 
     def __init__(self):
         super().__init__()
@@ -19,11 +19,17 @@ class HeatTransfer(QWidget):
         self.setMinimumSize(700, 500)
         self.setGeometry(100, 100, 760, 500)
 
+     
+
+        self.setupUI()
+
+    def setupUI(self):
         #סליידר חיצוני שמאלי
         self.slider_left = QSlider(Qt.Orientation.Vertical, self)
         self.slider_left.setGeometry(70, 40, 25, 160)
-        self.slider_left.setRange(0, 255)
+        self.slider_left.setRange(0, 200)
         self.slider_left.setValue(200)
+        self.slider_left.valueChanged.connect(self.left_slider_method)
 
         #קובייה שמאלית (x=120, width=150 -> מסתיימת ב-x=270)
         self.box_left = QLabel(self)
@@ -43,8 +49,9 @@ class HeatTransfer(QWidget):
         #סליידר חיצוני ימני
         self.slider_right = QSlider(Qt.Orientation.Vertical, self)
         self.slider_right.setGeometry(665, 40, 25, 160)
-        self.slider_right.setRange(0, 255)
+        self.slider_right.setRange(0, 200)
         self.slider_right.setValue(0)
+        self.slider_right.valueChanged.connect(self.right_slider_method)
 
         #פרמטרים שמאליים
         self.temp_left_lbl = QLabel("Temp.:", self)
@@ -63,7 +70,6 @@ class HeatTransfer(QWidget):
         self.mass_left = QDoubleSpinBox(self)
         self.mass_left.setGeometry(150, 265, 110, 25)
         self.mass_left.setRange(0.1, 10000)
-        self.mass_left.setValue(10.0)
         self.mass_left.setSuffix(" kg")
         self.mass_left.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
 
@@ -72,7 +78,7 @@ class HeatTransfer(QWidget):
         self.hcap_left = QDoubleSpinBox(self)
         self.hcap_left.setGeometry(150, 300, 110, 25)
         self.hcap_left.setRange(0.01, 100)
-        self.hcap_left.setValue(0.40)
+        self.hcap_left.setValue(0.10)
         self.hcap_left.setSuffix(" J/kg°C")
         self.hcap_left.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
 
@@ -125,9 +131,23 @@ class HeatTransfer(QWidget):
         self.hcap_right = QDoubleSpinBox(self)
         self.hcap_right.setGeometry(570, 300, 110, 25)
         self.hcap_right.setRange(0.01, 100)
-        self.hcap_right.setValue(0.40)
+        self.hcap_right.setValue(0.10)
         self.hcap_right.setSuffix(" J/kg°C")
         self.hcap_right.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        
+
+    def left_slider_method(self, value: int) -> None:
+        value = self.slider_left.value()
+        red = int(round((value / 200) * 255))
+        self.temp_left.setValue(float(value))
+        self.box_left.setStyleSheet(f'background-color: rgb({red},0,0)')
+        
+
+    def right_slider_method(self, value: int) -> None:
+        value = self.slider_right.value()
+        red = int(round((value / 200) * 255))
+        self.temp_right.setValue(float(value))
+        self.box_right.setStyleSheet(f'background-color: rgb({red},0,0)')
         
 
     def show_about_window(self):
