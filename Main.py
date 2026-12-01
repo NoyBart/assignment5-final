@@ -19,8 +19,13 @@ class HeatTransfer(QWidget,QTimer,Qt):
         self.setMinimumSize(700, 500)
         self.setGeometry(100, 100, 760, 500)
 
-     
+        self.body1 = None
+        self.body2 = None
+        self.dt = 0.1
 
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
+     
         self.setupUI()
 
     def setupUI(self):
@@ -97,6 +102,7 @@ class HeatTransfer(QWidget,QTimer,Qt):
         self.start_btn = QPushButton("Start", self)
         self.start_btn.setGeometry(320, 320, 120, 35)
         self.start_btn.setCheckable(True)
+        self.start_btn.toggled.connect(self.start_button_method)
 
         self.graphs_btn = QPushButton("Graphs", self)
         self.graphs_btn.setGeometry(320, 360, 120, 35)
@@ -148,7 +154,47 @@ class HeatTransfer(QWidget,QTimer,Qt):
         red = int(round((value / 200) * 255))
         self.temp_right.setValue(float(value))
         self.box_right.setStyleSheet(f'background-color: rgb({red},0,0)')
-        
+
+    def start_button_method(self, started: bool) -> None:
+        checked = self.start_btn.isChecked()
+        self.start_btn.setText("Stop" if started else "Start")
+        if checked:
+            self.body1 = Body(
+                self.mass_left.value(),
+                self.hcap_left.value(),
+                self.temp_left.value(),
+            )
+            self.body2 = Body(
+                self.mass_right.value(),
+                self.hcap_right.value(),
+                self.temp_right.value(),
+            )
+            self.timer.start(10)
+        else:
+            self.timer.stop()
+
+    def timer_method(self):
+        if self.body1 is None or self.body2 is None:
+            return
+
+        k = self.conductivity.value()
+        q = k * (self.body1.temp - self.body2.temp) * self.dt
+
+        new_t1 = self.body1.add_heat(-q)
+        new_t2 = self.body2.add_heat(q)
+
+        self.temp_left.setValue(new_t1)
+        self.temp_right.setValue(new_t2)
+
+        self.box_left.setStyleSheet(self.temp_to_style(new_t1))
+        self.box_right.setStyleSheet(self.temp_to_style(new_t2))
+
+        self.slider_left.blockSignals(True)
+        self.slider_right.blockSignals(True)
+        self.slider_left.setValue(int(round(new_t1)))
+        self.slider_right.setValue(int(round(new_t2)))
+        self.slider_left.blockSignals(False)
+        self.slider_right.blockSignals(False)
 
     def show_about_window(self):
         self.about_window = AboutWindow()
