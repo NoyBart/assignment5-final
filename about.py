@@ -29,7 +29,7 @@ class AboutWindow(QWidget):
         self.my_Linkedin.setOpenExternalLinks(True)
         self.my_Linkedin.setStyleSheet("font-size: 20px")
 
-        github_url = "https://github.com/NoyBart?tab=repositories"
+        github_url = "https://github.com/NoyBart/assignment5-final/tree/master"
         self.my_github = QLabel(self)
         self.my_github.setGeometry(25,150,350,30)
         self.my_github.setText(f'<a href={github_url}>My GitHub</a>')

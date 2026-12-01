@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from Body import Body
 from about import AboutWindow
+from graph import GraphWindow
 
 class HeatTransfer(QWidget,QTimer,Qt):
 
@@ -25,6 +26,12 @@ class HeatTransfer(QWidget,QTimer,Qt):
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
+
+        self.sim_time = 0.0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
+        self.graph_window = None
      
         self.setupUI()
 
@@ -106,6 +113,7 @@ class HeatTransfer(QWidget,QTimer,Qt):
 
         self.graphs_btn = QPushButton("Graphs", self)
         self.graphs_btn.setGeometry(320, 360, 120, 35)
+        self.graphs_btn.clicked.connect(self.show_graph_window)
 
         self.about_btn = QPushButton("About", self)
         self.about_btn.setGeometry(320, 400, 120, 35)
@@ -195,6 +203,10 @@ class HeatTransfer(QWidget,QTimer,Qt):
         self.slider_right.setValue(int(round(new_t2)))
         self.slider_left.blockSignals(False)
         self.slider_right.blockSignals(False)
+
+    def show_graph_window(self):
+        self.graph_window = GraphWindow(self)
+        self.graph_window.show()
 
     def show_about_window(self):
         self.about_window = AboutWindow()
